@@ -1,0 +1,68 @@
+<div class="container">
+  <h1>Products Manager</h1>
+
+  <!-- Add / Edit Form -->
+  <section class="card" id="form-section">
+    <h2>{{ formTitle }}</h2>
+    <form (ngSubmit)="onSubmit()" #productForm="ngForm">
+      <div class="form-group">
+        <label for="name">Name <span class="required">*</span></label>
+        <input id="name" type="text" name="name" [(ngModel)]="form.name" required placeholder="Product name" />
+      </div>
+      <div class="form-group">
+        <label for="price">Price <span class="required">*</span></label>
+        <input id="price" type="number" name="price" [(ngModel)]="form.price" required min="0" step="0.01" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <input id="description" type="text" name="description" [(ngModel)]="form.description" placeholder="Optional description" />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting || productForm.invalid">
+          {{ submitLabel }}
+        </button>
+        @if (editId) {
+          <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <!-- Product List -->
+  <section class="card">
+    <div class="list-header">
+      <h2>All Products</h2>
+      <button class="btn btn-secondary" (click)="loadProducts()">Refresh</button>
+    </div>
+
+    @if (toast.visible) {
+      <div class="toast" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'">
+        {{ toast.message }}
+      </div>
+    }
+
+    <div id="product-list">
+      @if (loading) {
+        <p class="empty-state">Loading...</p>
+      } @else if (products.length === 0) {
+        <p class="empty-state">No products yet. Add one above!</p>
+      } @else {
+        @for (p of products; track p.id) {
+          <div class="product-item">
+            <div class="product-info">
+              <div class="product-name">{{ p.name }}</div>
+              @if (p.description) {
+                <div class="product-meta">{{ p.description }}</div>
+              }
+            </div>
+            <span class="product-price">INR {{ (+p.price).toFixed(2) }}</span>
+            <div class="product-actions">
+              <button class="btn btn-edit btn-sm" (click)="startEdit(p)">Edit</button>
+              <button class="btn btn-danger btn-sm" (click)="deleteProduct(p)">Delete</button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </section>
+</div>
